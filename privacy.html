@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Calculator</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .calculator-content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+
+        .input-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            margin: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .results-section {
+            flex: 2;
+            min-width: 300px;
+            padding: 20px;
+            margin: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: #4a6491;
+            outline: none;
+        }
+
+        .btn {
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .chart-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            height: 300px;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .results-table th {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .results-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .results-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .results-table tr:hover {
+            background-color: #e9ecef;
+        }
+
+        .scenario-low {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .scenario-medium {
+            color: #f39c12;
+            font-weight: 600;
+        }
+
+        .scenario-high {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .value-display {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+            background-color: rgba(0, 0, 0, 0.2);
+            margin-top: 20px;
+            border-radius: 0 0 15px 15px;
+        }
+
+        @media (max-width: 768px) {
+            .calculator-content {
+                flex-direction: column;
+            }
+            
+            .input-section, .results-section {
+                width: 100%;
+                margin: 10px 0;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Financial Calculator</h1>
+            <p class="subtitle">Calculate compound interest for different scenarios</p>
+        </header>
+        
+        <div class="calculator-content">
+            <div class="input-section">
+                <div class="form-group">
+                    <label for="principal">Principal Amount (Rs.)</label>
+                    <input type="number" id="principal" min="1000" step="1000" value="10000" placeholder="Enter principal amount">
+                </div>
+                
+                <div class="form-group">
+                    <label for="rate">Annual Interest Rate (%)</label>
+                    <input type="number" id="rate" min="1" max="100" step="0.1" value="8" placeholder="Enter annual interest rate">
+                </div>
+                
+                <div class="form-group">
+                    <label for="time">Time Period (Years)</label>
+                    <input type="number" id="time" min="1" max="50" step="1" value="10" placeholder="Enter time in years">
+                </div>
+                
+                <button class="btn" id="calculate-btn">Calculate Future Value</button>
+            </div>
+            
+            <div class="results-section">
+                <div class="chart-container">
+                    <canvas id="interestChart"></canvas>
+                </div>
+                
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>Low (5%)</th>
+                            <th>Medium</th>
+                            <th>High (100%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-body">
+                        <!-- Results will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Financial Calculator &copy; 2023 | Compound Interest Analysis</p>
+        </footer>
+    </div>
+
+    <script>
+        // Get DOM elements
+        const principalInput = document.getElementById('principal');
+        const rateInput = document.getElementById('rate');
+        const timeInput = document.getElementById('time');
+        const calculateBtn = document.getElementById('calculate-btn');
+        const resultsBody = document.getElementById('results-body');
+        
+        // Initialize Chart.js
+        let interestChart;
+        const ctx = document.getElementById('interestChart').getContext('2d');
+        
+        // Function to format currency
+        function formatCurrency(amount) {
+            return 'Rs. ' + amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        }
+        
+        // Function to calculate compound interest
+        function calculateCompoundInterest(principal, rate, time) {
+            // A = P(1 + r/n)^(nt)
+            // For annual compounding, n = 1
+            return principal * Math.pow(1 + rate/100, time);
+        }
+        
+        // Function to generate data for all years
+        function generateYearlyData(principal, rate, time) {
+            const lowRate = 5; // Low scenario
+            const highRate = 100; // High scenario
+            
+            const data = [];
+            
+            for (let year = 1; year <= time; year++) {
+                const lowValue = calculateCompoundInterest(principal, lowRate, year);
+                const mediumValue = calculateCompoundInterest(principal, rate, year);
+                const highValue = calculateCompoundInterest(principal, highRate, year);
+                
+                data.push({
+                    year: year,
+                    low: lowValue,
+                    medium: mediumValue,
+                    high: highValue
+                });
+            }
+            
+            return data;
+        }
+        
+        // Function to update the chart
+        function updateChart(data) {
+            const years = data.map(item => item.year);
+            const lowValues = data.map(item => item.low);
+            const mediumValues = data.map(item => item.medium);
+            const highValues = data.map(item => item.high);
+            
+            if (interestChart) {
+                interestChart.destroy();
+            }
+            
+            interestChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: years,
+                    datasets: [
+                        {
+                            label: 'Low (5%)',
+                            data: lowValues,
+                            borderColor: '#27ae60',
+                            backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: true
+                        },
+                        {
+                            label: 'Medium',
+                            data: mediumValues,
+                            borderColor: '#f39c12',
+                            backgroundColor: 'rgba(243, 156, 18, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: true
+                        },
+                        {
+                            label: 'High (100%)',
+                            data: highValues,
+                            borderColor: '#e74c3c',
+                            backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Future Value Projection',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + formatCurrency(context.raw);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Years'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Future Value (Rs.)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    if (value >= 1000000) {
+                                        return 'Rs. ' + (value/1000000).toFixed(1) + 'M';
+                                    } else if (value >= 1000) {
+                                        return 'Rs. ' + (value/1000).toFixed(0) + 'K';
+                                    }
+                                    return 'Rs. ' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Function to update the results table
+        function updateTable(data) {
+            resultsBody.innerHTML = '';
+            
+            data.forEach(item => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${item.year}</td>
+                    <td class="scenario-low">${formatCurrency(item.low)}</td>
+                    <td class="scenario-medium">${formatCurrency(item.medium)}</td>
+                    <td class="scenario-high">${formatCurrency(item.high)}</td>
+                `;
+                
+                resultsBody.appendChild(row);
+            });
+        }
+        
+        // Function to perform calculations
+        function calculate() {
+            const principal = parseFloat(principalInput.value);
+            const rate = parseFloat(rateInput.value);
+            const time = parseInt(timeInput.value);
+            
+            if (isNaN(principal) || isNaN(rate) || isNaN(time)) {
+                alert('Please enter valid numbers for all fields');
+                return;
+            }
+            
+            if (principal <= 0 || rate <= 0 || time <= 0) {
+                alert('Please enter positive values for all fields');
+                return;
+            }
+            
+            const data = generateYearlyData(principal, rate, time);
+            updateChart(data);
+            updateTable(data);
+        }
+        
+        // Event listener for calculate button
+        calculateBtn.addEventListener('click', calculate);
+        
+        // Initialize with default values
+        calculate();
+    </script>
+</body>
+</html>
